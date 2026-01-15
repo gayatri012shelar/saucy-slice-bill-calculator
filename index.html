@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Saucy Slice — Bill Calculator</title>
+  <style>
+    :root{
+      --primary: #ff5733;
+      --accent: #ffc300;
+      --bg: #fffaf0;
+      --card: #ffffff;
+      --muted: #6b6b6b;
+      --glass: rgba(255,255,255,0.7);
+      --shadow: 0 6px 20px rgba(0,0,0,0.12);
+      --radius: 14px;
+      --thumb-w: 160px;
+      --thumb-h: 110px;
+      --cart-thumb-w: 60px;
+      --cart-thumb-h: 40px;
+    }
+
+    * { box-sizing: border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background: linear-gradient(180deg, #fffaf0 0%, #fff6e8 100%);
+      color:#222;
+      padding:24px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .app{
+      width:1100px;
+      max-width:100%;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:20px;
+      align-items:start;
+    }
+
+    header{
+      grid-column:1/-1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background: linear-gradient(90deg,var(--primary), #ff7a50);
+      color: white;
+      padding:18px 22px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom:6px;
+    }
+    .brand{ display:flex; gap:16px; align-items:center; }
+    .logo{
+      background:var(--accent);
+      color:#222;
+      font-weight:800;
+      padding:10px 14px;
+      border-radius:10px;
+      font-size:18px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.08) inset;
+    }
+    .title{ font-size:20px; font-weight:700; letter-spacing:0.2px; }
+	
+	.logo-img {
+	  width: 48px;
+	  height: 48px;
+	  object-fit: contain;
+	  border-radius: 10px;
+	  background: var(--accent);
+	  padding: 6px;
+	  box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+	}
+
+    .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .tab{
+      background:var(--card);
+      border-radius:999px;
+      padding:8px 14px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      border: 2px solid transparent;
+      transition:all .18s ease;
+    }
+    .tab.active{ background:var(--primary); color:white; transform:translateY(-2px); }
+
+    .menu{
+      background:var(--card);
+      padding:18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height:420px;
+    }
+    .menu-grid{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+    }
+    .item-card{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding:10px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+      border:1px solid rgba(0,0,0,0.04);
+    }
+    .item-thumb{
+      width: var(--thumb-w);
+      height: var(--thumb-h);
+      border-radius:10px;
+      overflow:hidden;
+      flex-shrink:0;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+    .item-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .item-body{ flex:1; }
+    .item-name{ font-weight:700; margin:0 0 6px 0; }
+    .item-meta{ color:var(--muted); font-size:13px; margin-bottom:8px; }
+    .price-qty{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+
+    .qty{ display:flex; gap:8px; align-items:center; }
+    .btn{
+      border:0;
+      outline:0;
+      cursor:pointer;
+      padding:8px 12px;
+      border-radius:10px;
+      font-weight:700;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+      transition:all .13s ease;
+      background:var(--accent);
+      color:#222;
+    }
+    .btn.small{ padding:6px 10px; }
+    .btn.ghost{ background:transparent; border:1px solid rgba(0,0,0,0.06); }
+    .btn:active{ transform:translateY(1px); }
+
+    .cart{
+      position:sticky;
+      top:24px;
+      background:linear-gradient(180deg, #fff, #fffaf0);
+      padding:18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      height:fit-content;
+    }
+    .cart h3{ margin:0 0 12px 0; }
+    .cart-list{ max-height:320px; overflow:auto; display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+    .cart-item{ display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .cart-item .left{ display:flex; gap:10px; align-items:center; }
+    .cart-item .iname{ font-weight:700; }
+    .totals{ border-top:1px dashed rgba(0,0,0,0.06); padding-top:12px; display:flex; flex-direction:column; gap:8px; }
+    .tot-row{ display:flex; justify-content:space-between; }
+    .big-total{ font-size:20px; font-weight:800; color:var(--primary); }
+    .cart-actions{ display:flex; gap:10px; margin-top:12px; }
+    .clear{ background:#ff6b6b; color:white; border-radius:10px; padding:10px; flex:1; }
+    .checkout{ background: #2ecc71; color:white; border-radius:10px; padding:10px; flex:1; }
+
+    .modal-backdrop{
+      position:fixed; inset:0; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:1000;
+    }
+    .modal{ background:white; padding:28px; border-radius:12px; width:320px; box-shadow:var(--shadow); text-align:center; }
+    .modal.show{ display:block; }
+
+    @media (max-width:980px){
+      .app{ grid-template-columns: 1fr; }
+      .cart{ position:fixed; left:0; right:0; bottom:0; border-radius:12px 12px 0 0; z-index:50; }
+      .menu{ padding-bottom:120px; }
+      .menu-grid{ grid-template-columns: 1fr; }
+    }
+
+    .muted{ color:var(--muted); font-size:13px; }
+    .ghost-link{ color:var(--primary); text-decoration:underline; cursor:pointer; }
+
+    .cart-thumb{
+      width: var(--cart-thumb-w);
+      height: var(--cart-thumb-h);
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <header>
+      <div class="brand">
+        <img src="images/logo.jpeg" alt="Saucy Slice Logo" class="logo-img">
+        <div class="title">Saucy Slice</div>
+      </div>
+    </header>
+
+    <main class="menu">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div>
+          <div style="font-weight:800; font-size:18px;">Menu</div>
+          <div class="muted">Choose items and quantities — cart updates live</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="muted">Tax: <strong>5%</strong></div>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs"></div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </main>
+
+    <aside class="cart" id="cartPanel">
+      <h3>Order Summary</h3>
+      <div class="cart-list" id="cartList">
+        <div class="muted">No items yet — add something tasty 🍕</div>
+      </div>
+
+      <div class="totals">
+        <div class="tot-row"><div>Subtotal</div><div id="subtotal">₹0.00</div></div>
+        <div class="tot-row"><div>Tax (5%)</div><div id="taxAmt">₹0.00</div></div>
+        <div class="tot-row"><div class="big">Discount</div><div id="discountAmt">₹0.00</div></div>
+        <div class="tot-row"><div class="big">Total</div><div class="big-total" id="grandTotal">₹0.00</div></div>
+      </div>
+
+      <div class="cart-actions">
+        <button class="clear" id="clearBtn">Clear Cart</button>
+        <button class="checkout" id="checkoutBtn">Checkout</button>
+      </div>
+    </aside>
+
+    <div class="modal-backdrop" id="modal">
+      <div class="modal">
+        <h3>Thank you!</h3>
+        <p>Your order at <strong>Saucy Slice</strong> is confirmed (simulated).</p>
+        <p class="muted">This is a frontend-only demo — no payments collected.</p>
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button class="btn" id="closeModal">Close</button>
+          <button class="btn" id="printBtn">Print Receipt</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const MENU = {
+      All: [
+        { id: 1, name: "Classic Veg Burger", price: 120, category: "Burgers", img: "images/classic-veg-burger.jpeg"},
+        { id: 2, name: "Cheese Burst Burger", price: 150, category: "Burgers", img: "images/cheese-burst-burger.jpeg"},
+        { id: 3, name: "Paneer Burger", price: 180, category: "Burgers", img: "images/paneer-veg-burger.jpeg"},
+
+        { id: 4, name: "Margherita Pizza", price: 220, category: "Pizzas", img: "images/margherita-pizza.jpg"},
+        { id: 5, name: "Paneer Tikka Pizza", price: 260, category: "Pizzas", img: "images/paneer-tikka-pizza.jpg"},
+        { id: 6, name: "Pepperoni Pizza", price: 300, category: "Pizzas", img: "images/pepperoni-pizza.jpeg"},
+
+        { id: 7, name: "Coke", price: 50, category: "Drinks", img: "images/coke.jpg"},
+        { id: 8, name: "Coke Float (with Ice Cream)", price: 75, category: "Drinks", img: "images/coke-float.jpg"},
+        { id: 9, name: "Cold Coffee", price: 95, category: "Drinks", img: "images/cold-coffee.jpg"},
+        { id: 10, name: "Hot Chocolate", price: 110, category: "Drinks", img: "images/hot-chocolate.jpeg"},
+
+        { id: 11, name: "Chocolate Cake Slice", price: 150, category: "Cakes", img: "images/chocolate-cake-slice.jpg"},
+        { id: 12, name: "Choco Lava Cake", price: 170, category: "Cakes", img: "images/choco-lava-cake.jpeg"},
+        { id: 13, name: "Red Velvet Slice", price: 190, category: "Cakes", img: "images/red-velvet-slice.jpg"}
+      ]
+    };
+
+    const categories = ["All", ...new Set(MENU.All.map(i=>i.category))];
+    let cart = loadCart();
+    const TAX_RATE = 0.05;
+
+    function money(n){ return '₹' + n.toFixed(2); }
+
+    const tabsEl = document.getElementById('tabs');
+    function renderTabs(){
+      tabsEl.innerHTML = '';
+      categories.forEach(cat=>{
+        const btn = document.createElement('button');
+        btn.className = 'tab' + (cat==='All' ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = ()=>{
+          document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+          btn.classList.add('active');
+          renderMenu(cat);
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    const menuGrid = document.getElementById('menuGrid');
+    function renderMenu(category='All'){
+      menuGrid.innerHTML = '';
+      const items = MENU.All.filter(i=> category==='All' ? true : i.category===category);
+      items.forEach(item=>{
+        const card = document.createElement('div'); card.className='item-card';
+
+        const thumb = document.createElement('div'); thumb.className='item-thumb';
+        const img = document.createElement('img'); img.src = item.img; img.alt = item.name;
+        thumb.appendChild(img);
+
+        const body = document.createElement('div'); body.className='item-body';
+        const name = document.createElement('div'); name.className='item-name'; name.textContent = item.name;
+        const meta = document.createElement('div'); meta.className='item-meta'; meta.textContent = item.category + ' • ' + money(item.price);
+
+        const priceQty = document.createElement('div'); priceQty.className='price-qty';
+        const qtyWrap = document.createElement('div'); qtyWrap.className='qty';
+
+        const minus = document.createElement('button'); minus.className='btn small'; minus.textContent='−';
+        minus.onclick = ()=>{ removeItem(item.id); };
+        const qty = document.createElement('div'); qty.style.minWidth='28px'; qty.style.textAlign='center'; qty.textContent = cart[item.id] || 0;
+        const plus = document.createElement('button'); plus.className='btn'; plus.textContent='+';
+        plus.onclick = ()=>{ addItem(item.id); };
+
+        qtyWrap.appendChild(minus); qtyWrap.appendChild(qty); qtyWrap.appendChild(plus);
+        priceQty.appendChild(meta); priceQty.appendChild(qtyWrap);
+
+        body.appendChild(name); body.appendChild(priceQty);
+        card.appendChild(thumb); card.appendChild(body);
+        menuGrid.appendChild(card);
+      });
+      updateCardQuantities();
+    }
+
+    function updateCardQuantities(){
+      document.querySelectorAll('.item-card').forEach(card=>{
+        const name = card.querySelector('.item-name')?.textContent;
+        if(!name) return;
+        const item = MENU.All.find(i=>i.name===name);
+        if(!item) return;
+        const qEl = card.querySelector('.qty > div');
+        if(qEl) qEl.textContent = cart[item.id] || 0;
+      });
+    }
+
+    function addItem(id){ cart[id] = (cart[id] || 0)+1; saveCart(); renderAll(); flashCart(); }
+    function removeItem(id){ if(!cart[id]) return; cart[id]--; if(cart[id]<=0) delete cart[id]; saveCart(); renderAll(); }
+    function clearCart(){ cart={}; saveCart(); renderAll(); }
+
+    function cartItems(){
+      return Object.entries(cart).map(([id,qty])=>{
+        const item = MENU.All.find(i=>i.id==id);
+        return { ...item, qty, subtotal: item.price*qty };
+      });
+    }
+
+    function calculate(){
+      const items = cartItems();
+      const subtotal = items.reduce((s,i)=>s+i.subtotal,0);
+      const tax = subtotal*TAX_RATE;
+      const discount = 0;
+      const total = subtotal+tax-discount;
+      return { items, subtotal, tax, discount, total };
+    }
+
+    const cartListEl = document.getElementById('cartList');
+    const subtotalEl = document.getElementById('subtotal');
+    const taxEl = document.getElementById('taxAmt');
+    const discountEl = document.getElementById('discountAmt');
+    const grandEl = document.getElementById('grandTotal');
+
+    function renderCart(){
+      const { items, subtotal, tax, discount, total } = calculate();
+      cartListEl.innerHTML='';
+      if(items.length===0){ cartListEl.innerHTML='<div class="muted">No items yet — add something tasty 🍕</div>'; }
+      items.forEach(it=>{
+        const row = document.createElement('div'); row.className='cart-item';
+        const left = document.createElement('div'); left.className='left';
+
+        const img = document.createElement('img');
+        img.src = it.img;
+        img.alt = '';
+        img.className = 'cart-thumb';
+
+        const meta = document.createElement('div');
+        const iname = document.createElement('div'); iname.className='iname'; iname.textContent=it.name;
+        const iqty = document.createElement('div'); iqty.className='muted'; iqty.textContent=`${it.qty} × ${money(it.price)}`;
+        meta.appendChild(iname); meta.appendChild(iqty); left.appendChild(img); left.appendChild(meta);
+
+        const right = document.createElement('div'); right.style.textAlign='right';
+        const sub = document.createElement('div'); sub.textContent = money(it.subtotal);
+        const controls = document.createElement('div'); controls.style.marginTop='6px';
+        const minus = document.createElement('button'); minus.className='btn small ghost'; minus.textContent='−'; minus.onclick = ()=>{ removeItem(it.id); };
+        const plus = document.createElement('button'); plus.className='btn small'; plus.textContent='+'; plus.onclick = ()=>{ addItem(it.id); };
+        controls.appendChild(minus); controls.appendChild(plus); right.appendChild(sub); right.appendChild(controls);
+
+        row.appendChild(left); row.appendChild(right);
+        cartListEl.appendChild(row);
+      });
+
+      subtotalEl.textContent = money(subtotal);
+      taxEl.textContent = money(tax);
+      discountEl.textContent = money(discount);
+      grandEl.textContent = money(total);
+
+      updateCardQuantities();
+    }
+
+    function saveCart(){ localStorage.setItem('saucyslice_cart', JSON.stringify(cart)); }
+    function loadCart(){ try{ return JSON.parse(localStorage.getItem('saucyslice_cart'))||{}; }catch(e){return{};} }
+
+    function renderAll(){ renderMenu(currentCategory()); renderCart(); }
+    function flashCart(){ const el=document.getElementById('cartPanel'); el.animate([{ transform:'scale(1)' },{ transform:'scale(1.02)' },{ transform:'scale(1)' }], { duration:260 }); }
+    function currentCategory(){ const active=document.querySelector('.tab.active'); return active ? active.textContent : 'All'; }
+
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const printBtn = document.getElementById('printBtn');
+
+    checkoutBtn.addEventListener('click', ()=>{
+      const { items } = calculate();
+      if(items.length===0){ alert('Please add at least one item to checkout.'); return; }
+      modal.style.display='flex';
+    });
+    closeModal.addEventListener('click', ()=>{ modal.style.display='none'; });
+    clearBtn.addEventListener('click', ()=>{ if(confirm('Clear the cart?')) clearCart(); });
+    printBtn.addEventListener('click', ()=>{
+      const { items, subtotal, tax, discount, total } = calculate();
+      let receipt='Saucy Slice\n\n';
+      items.forEach(i=> receipt+=`${i.name} x${i.qty} — ${money(i.subtotal)}\n`);
+      receipt+=`\nSubtotal: ${money(subtotal)}\nTax: ${money(tax)}\nTotal: ${money(total)}\n\n(Front-end demo)\n`;
+      const w=window.open('', '_blank', 'width=480,height=640');
+      w.document.write('<pre style="font-family:monospace; font-size:16px;">'+receipt+'</pre>');
+      w.print();
+    });
+
+    renderTabs();
+    renderMenu('All');
+    renderCart();
+  </script>
+</body>
+</html>
